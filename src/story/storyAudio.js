@@ -75,7 +75,12 @@ export class StoryAudioEngine {
     this._watchdogTimer = null;
     this._cachedVoices = [];
     this._lastText = "";
-    this._apiTtsAvailable = null; // null = untested, true/false cached per session
+    const isLocalHost =
+      typeof window !== "undefined" &&
+      /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname || "");
+    this._apiTtsAvailable = isLocalHost ? null : false; // Skip /api/tts 404 round-trip on GitHub Pages / static hosts!
+    this._prefetchedAudio = null;
+    this._prefetchedUrl = "";
 
     this._initVoiceDiscovery();
   }
@@ -328,7 +333,7 @@ export class StoryAudioEngine {
     }
 
     const token = ++this._speechToken;
-    const chunks = splitVietnameseChunks(text, 155);
+    const chunks = splitVietnameseChunks(text, 185);
     if (chunks.length === 0) return;
 
     const { male: nativeMaleVoice, any: nativeAnyVi } = this._findBrowserVietnameseVoices();
@@ -368,9 +373,9 @@ export class StoryAudioEngine {
         const utter = new SpeechSynthesisUtterance(chunks[idx]);
         utter.lang = "vi-VN";
         if (voiceObj) utter.voice = voiceObj;
-        // Deep, measured Northern historical storytelling cadence (`trầm ấm, hào hùng`)
-        utter.rate = isMaleVoice ? 0.94 : 0.91;
-        utter.pitch = isMaleVoice ? 0.93 : 0.78;
+        // Crisp, fluent historical storytelling cadence (never sluggish or dragging!)
+        utter.rate = isMaleVoice ? 1.08 : 1.16;
+        utter.pitch = isMaleVoice ? 0.95 : 0.94;
         utter.volume = 1.0;
 
         this._activeUtterance = utter; // Pin against Chromium garbage collection!
@@ -414,7 +419,7 @@ export class StoryAudioEngine {
       } catch (_) {
         if (onStallFallback) onStallFallback();
       }
-    }, idx === 0 ? 55 : 25);
+    }, idx === 0 ? 40 : 0);
   }
 
   async _speakViaAudioTtsChunks(chunks, idx, token, onComplete, nativeFallbackVoice) {
@@ -468,15 +473,29 @@ export class StoryAudioEngine {
     const encoded = encodeURIComponent(chunks[idx]);
     const directUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encoded}`;
 
+    // Pre-buffer the next sentence chunk right now so there is ZERO pause between sentences on GitHub Pages!
+    if (idx + 1 < chunks.length) {
+      const nextUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(chunks[idx + 1])}`;
+      if (this._prefetchedUrl !== nextUrl) {
+        try {
+          const pre = new Audio();
+          pre.preload = "auto";
+          pre.src = nextUrl;
+          this._prefetchedAudio = pre;
+          this._prefetchedUrl = nextUrl;
+        } catch (_) {}
+      }
+    }
+
     this._playAudioChunkUrl(
       directUrl,
       false,
-      "direct-vi-warm",
+      "direct-vi-fast",
       true,
       token,
       () => this._speakViaAudioTtsChunks(chunks, idx + 1, token, onComplete, nativeFallbackVoice),
       () => {
-        // Final fallback: any available browser Vietnamese Web Speech voice tuned deep & dignified
+        // Final fallback: any available browser Vietnamese Web Speech voice at brisk natural speed
         if (token !== this._speechToken) return;
         if (nativeFallbackVoice) {
           this._speakViaWebSpeechChunks(chunks, idx, token, nativeFallbackVoice, false, onComplete, null);
@@ -487,30 +506,32 @@ export class StoryAudioEngine {
     );
   }
 
-  _playAudioChunkUrl(url, isBlob, providerTag, applyWarmDepth, token, onEnded, onFailed) {
+  _playAudioChunkUrl(url, isBlob, providerTag, isFallbackVoice, token, onEnded, onFailed) {
     if (token !== this._speechToken) {
       if (isBlob) { try { URL.revokeObjectURL(url); } catch (_) {} }
       return;
     }
 
     this._cleanupActiveAudio();
-    const audio = new Audio();
-    audio.preload = "auto";
-    audio.src = url;
+    let audio;
+    if (!isBlob && this._prefetchedAudio && this._prefetchedUrl === url) {
+      audio = this._prefetchedAudio;
+      this._prefetchedAudio = null;
+      this._prefetchedUrl = "";
+    } else {
+      audio = new Audio();
+      audio.preload = "auto";
+      audio.src = url;
+    }
     audio.volume = 1.0;
 
-    // If audio is already `namminh-neural`, play pure natural 1.0x!
-    // If audio is fallback female Northern Vietnamese, gently warm pitch & pace (`0.90` with preservesPitch=false) for deeper documentary tone!
-    if (applyWarmDepth) {
-      try {
-        if ("preservesPitch" in audio) audio.preservesPitch = false;
-        if ("mozPreservesPitch" in audio) audio.mozPreservesPitch = false;
-        if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = false;
-        audio.playbackRate = 0.89;
-      } catch (_) {}
-    } else {
-      audio.playbackRate = 1.0;
-    }
+    // Keep preservesPitch = true for crystal-clear articulation & brisk storytelling pace (1.18x fallback, 1.06x NamMinh!)
+    try {
+      if ("preservesPitch" in audio) audio.preservesPitch = true;
+      if ("mozPreservesPitch" in audio) audio.mozPreservesPitch = true;
+      if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
+    } catch (_) {}
+    audio.playbackRate = isFallbackVoice ? 1.18 : 1.06;
 
     this._activeAudio = audio;
     this._activeBlobUrl = isBlob ? url : null;
