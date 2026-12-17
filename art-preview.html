@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phần 1B · Phòng Duyệt Art Trọn Bộ 18 Màn Lịch Sử Việt Nam — Sử Việt Rối Dây</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="studio-page">
+    <header class="studio-header">
+      <div class="header-top">
+        <div>
+          <span class="phase-tag">PHẦN 1B · TRỌN BỘ ART 18 MÀN LỊCH SỬ VIỆT NAM (6 KỶ NGUYÊN · 72 CHIÊU THỨC)</span>
+          <h1>Sử Việt Rối Dây — 18 Chặng Ngàn Năm Dựng &amp; Giữ Nước</h1>
+          <p class="lead">
+            Trọn bộ <strong>18 màn chơi theo đúng dòng chảy lịch sử</strong> — từ <em>Sơn Tinh – Thủy Tinh</em>, <em>Hai Bà Trưng</em>, <em>Bạch Đằng 938</em>,
+            <em>Điện Biên Phủ 1954</em>, <em>Đại Thắng 30/4/1975</em> đến <em>Mặt Trận Không Gian Số</em> — đồng nhất chất liệu <strong>rối gỗ giấy Dó &amp; sơn mài Việt Nam</strong>.
+          </p>
+        </div>
+
+        <div class="stage-nav-arrows">
+          <button id="btnPrevStage" class="nav-arrow-btn">◀ Màn trước</button>
+          <span id="stageCounter" class="stage-counter">Màn 1 / 18</span>
+          <button id="btnNextStage" class="nav-arrow-btn">Màn sau ▶</button>
+        </div>
+      </div>
+
+      <!-- 6 Historical Eras Quick Jump -->
+      <div id="eraTabs" class="era-tabs"></div>
+
+      <!-- Full 18-Stage Interactive Selector Strip -->
+      <div id="stageStrip" class="stage-strip"></div>
+    </header>
+
+    <!-- Live 2.5D Interactive Puppet-Theater Stage Preview -->
+    <section class="preview-card">
+      <canvas id="stagePreviewCanvas" width="1200" height="540"></canvas>
+
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <span class="ctrl-title">Kiểm tra chiều sâu 2.5D:</span>
+          <label class="slider-chip">
+            Độ cao nhân vật
+            <input type="range" id="sliderAltitude" min="0" max="1" step="0.02" value="0.16" />
+          </label>
+          <label class="slider-chip">
+            Mực nước / Thủy triều
+            <input type="range" id="sliderWater" min="0" max="1" step="0.02" value="0.32" />
+          </label>
+          <label class="check-chip"><input type="checkbox" id="chkStrings" checked /> Hiện dây rối</label>
+        </div>
+
+        <div class="ctrl-group">
+          <span class="ctrl-title">Biểu cảm rối:</span>
+          <button class="mini-btn expr-btn active" data-expr="happy">😊 Hào sảng</button>
+          <button class="mini-btn expr-btn" data-expr="battle">🔥 Chiến đấu</button>
+          <button class="mini-btn expr-btn" data-expr="hurt">😵 Trúng đòn</button>
+          <button class="mini-btn expr-btn" data-expr="epic">☀️ Bùng nộ</button>
+        </div>
+
+        <!-- Dynamic 4 Stage-Specific Skill Triggers -->
+        <div class="ctrl-group skill-bar-row">
+          <span id="skillBarTitle" class="ctrl-title">Bộ 4 chiêu thức riêng:</span>
+          <div id="dynamicSkillButtons" class="skill-set"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selected Stage Detailed Turnaround Cards -->
+    <section class="sheet-section">
+      <h2 id="stageSheetTitle">Chi Tiết Nhân Vật, Boss &amp; Bối Cảnh Màn Đang Chọn</h2>
+      <div class="sheet-grid">
+        <div class="char-card">
+          <canvas id="cardHero" width="280" height="240"></canvas>
+          <h3 id="cardHeroName">Anh Hùng</h3>
+          <p id="cardHeroDesc"></p>
+        </div>
+        <div class="char-card">
+          <canvas id="cardBoss" width="280" height="240"></canvas>
+          <h3 id="cardBossName">Boss Màn Chơi</h3>
+          <p id="cardBossDesc"></p>
+        </div>
+        <div class="char-card">
+          <canvas id="cardMinions" width="280" height="240"></canvas>
+          <h3>Quân Địch &amp; Chướng Ngại</h3>
+          <p id="cardMinionsDesc"></p>
+        </div>
+        <div class="char-card lore-card">
+          <span id="loreBadge" class="lore-badge">Mốc Lịch Sử</span>
+          <h3 id="loreHeading">Bối Cảnh Lịch Sử</h3>
+          <p id="loreText" class="lore-body"></p>
+          <div id="loreSkillsList" class="lore-skills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full 18-Hero Master Portrait Gallery -->
+    <section class="gallery-section">
+      <div class="gallery-header">
+        <h2>Bảng Tổng Hợp Trọn Bộ 18 Anh Hùng Lịch Sử Việt Nam (Bấm vào để xem màn tương ứng)</h2>
+      </div>
+      <div id="allHeroesGrid" class="heroes-18-grid"></div>
+    </section>
+  </div>
+
+  <script type="module" src="src/artShowcase.js"></script>
+</body>
+</html>

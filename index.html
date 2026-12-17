@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Sử Việt Rối Dây — Sảnh Chờ 18 Màn · Phim Sử 2D · Phòng Tập 2 Tay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== SLIM GLOBAL THEATER NAV BAR ==================== -->
+    <nav id="mainNavBar" class="main-nav-bar">
+      <div class="brand-lockup">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="20" height="20" fill="none">
+            <circle cx="14" cy="14" r="11" stroke="#fef08a" stroke-width="2" />
+            <circle cx="14" cy="14" r="5" fill="#fef08a" />
+            <path d="M14 2v4M14 22v4M2 14h4M22 14h4M5.5 5.5l2.8 2.8M19.7 19.7l2.8 2.8M22.5 5.5l-2.8 2.8M8.3 19.7l-2.8 2.8" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Sử Việt Rối Dây</div>
+          <div class="brand-sub">18 Chặng Sử Việt · Sân Khấu Rối Dây 2 Tay</div>
+        </div>
+      </div>
+
+      <div class="top-nav-tabs" role="tablist">
+        <button type="button" class="top-nav-btn active" data-view="lobby">Sảnh Chờ 18 Màn</button>
+        <button type="button" class="top-nav-btn" data-view="story">Phim Sử 18 Màn</button>
+        <button type="button" class="top-nav-btn" data-view="guide">Hướng Dẫn Chơi</button>
+        <button type="button" class="top-nav-btn" data-view="dojo">Phòng Tập 2 Tay</button>
+        <button type="button" class="top-nav-btn" data-view="gallery">Thư Viện Art</button>
+      </div>
+    </nav>
+
+    <!-- ==================== VIEW 1: SẢNH CHỜ CUỘN SỬ 18 MÀN (100VH DESKTOP FIT) ==================== -->
+    <main id="viewLobby" class="app-view lobby-view-fit">
+      <div class="lobby-grid">
+        <!-- LEFT: 6-Era · 18-Stage Scroll Selector (Internal Scroll Only) -->
+        <aside class="lobby-scroll-panel">
+          <div class="panel-heading-row">
+            <h2>Cuộn Sử 18 Màn</h2>
+            <span class="mini-era-badge">6 Kỷ Nguyên</span>
+          </div>
+          <div id="lobbyEraFilters" class="lobby-era-filters"></div>
+          <div id="lobbyStageScroll" class="lobby-stage-scroll"></div>
+        </aside>
+
+        <!-- RIGHT: Live 2.5D Puppet-Theater Stage + Briefing + 4 Interactive Skills + Actions -->
+        <section class="lobby-briefing-panel">
+          <div class="lobby-stage-frame">
+            <canvas id="lobbyStageCanvas" width="820" height="340"></canvas>
+            <div class="lobby-stage-hint">Mẹo: Bấm vào từng thẻ chiêu thức bên dưới để xem thử hiệu ứng ngay trên sân khấu 2.5D!</div>
+          </div>
+
+          <div class="parchment-brief-card">
+            <div class="brief-header-line">
+              <div class="brief-title-group">
+                <span id="lobbyBriefEra" class="lore-badge">Kỷ nguyên I</span>
+                <h2 id="lobbyBriefTitle" class="brief-title">Màn 1: Sơn Tinh – Thủy Tinh</h2>
+              </div>
+              <span id="lobbyBriefLocation" class="brief-loc">Núi Tản Viên</span>
+            </div>
+
+            <p id="lobbyBriefLore" class="brief-lore"></p>
+
+            <div class="brief-matchup-row">
+              <div class="matchup-chip hero-chip">
+                <span class="chip-kicker">ANH HÙNG RỐI DÂY</span>
+                <strong id="lobbyBriefHero">Sơn Tinh</strong>
+              </div>
+              <div class="matchup-vs">VS</div>
+              <div class="matchup-chip boss-chip">
+                <span class="chip-kicker">ĐỐI THỦ / BOSS MÀN</span>
+                <strong id="lobbyBriefBoss">Thủy Tinh</strong>
+              </div>
+            </div>
+
+            <div class="brief-skills-header">Bộ 4 Chiêu Thức Riêng Theo Thủ Ấn Tay Phải (bấm để xem thử):</div>
+            <div id="lobbyBriefSkills" class="lobby-skills-grid"></div>
+
+            <div class="brief-cta-row">
+              <button type="button" id="btnLobbyStartCampaign" class="lacquer-btn gold-cta">▶ Bắt Đầu Màn Chơi &amp; Dẫn Truyện</button>
+              <button type="button" id="btnLobbyPracticeStage" class="lacquer-btn primary">Tập 2 Tay Màn Này</button>
+              <button type="button" id="btnLobbyOpenGuide" class="lacquer-btn secondary">Hướng Dẫn</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Tasteful Roadmap Modal for Phase 3–4 Launch Preview -->
+      <div id="campaignRoadmapModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="parchment-modal">
+          <span class="lore-badge">TIẾN ĐỘ DỰ ÁN · SỬ VIỆT RỐI DÂY</span>
+          <h3 id="modalStageLabel">Màn 1 · Sơn Tinh – Thủy Tinh</h3>
+          <p>
+            Ở <strong>Phần 2 hiện tại</strong>, bạn đã có Sảnh Chờ 18 Màn, Cẩm Nang Điều Khiển và
+            <strong>Phòng Tập Luyện 2 Tay Bằng Camera</strong> siêu mượt với đầy đủ 18 Anh Hùng &amp; 72 Chiêu Thức.
+          </p>
+          <p>
+            Khi bạn duyệt xong Phần 2, tôi sẽ tiếp tục triển khai <strong>Phần 3 (Phim Hoạt Hình 2D Kể Chuyện Truyền Thuyết trước &amp; sau trận đánh)</strong>
+            và <strong>Phần 4 (Chiến Đấu Thực Chiến Kịch Tính + Âm Thanh Ngũ Cung)</strong> ngay trên nút này!
+          </p>
+          <div class="modal-actions">
+            <button type="button" id="btnModalGoDojo" class="lacquer-btn primary">Tập Ngay Trong Phòng Tập 2 Tay</button>
+            <button type="button" id="btnCloseRoadmapModal" class="lacquer-btn secondary">Đóng</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== VIEW 1B: PHIM HOẠT HÌNH 2D KỂ CHUYỆN 18 MÀN SỬ VIỆT (100VH FIT) ==================== -->
+    <main id="viewStory" class="app-view story-cinema-view hidden">
+      <!-- Slim 1-Row Cinema Control Bar -->
+      <section class="story-top-bar">
+        <label class="dojo-select-chip story-stage-picker">
+          Trang sử:
+          <select id="storyStageSelect"></select>
+        </label>
+
+        <div class="story-act-switch" role="tablist" aria-label="Chọn hồi truyện">
+          <button type="button" id="btnStoryActIntro" class="story-act-btn active">Hồi I · Mở Đầu (Trước Trận)</button>
+          <button type="button" id="btnStoryActEpilogue" class="story-act-btn">Hồi II · Hồi Kết (Sau Thắng Trận)</button>
+        </div>
+
+        <div class="story-audio-group">
+          <button type="button" id="btnStoryMusic" class="story-toggle-pill active-pill">Nhạc Ngũ Cung: Bật</button>
+          <button type="button" id="btnStoryVoice" class="story-toggle-pill active-pill">Giọng Nam Bắc: Bật</button>
+          <button type="button" id="btnStoryBackLobby" class="lacquer-btn secondary compact-btn">◀ Sảnh Chờ</button>
+        </div>
+      </section>
+
+      <!-- Center Widescreen 2D Animated Puppet-Theater Cinema Canvas (Tight 1060:475 Aspect Shell!) -->
+      <div class="story-stage-wrap">
+        <section class="story-stage-shell">
+          <canvas id="storyCanvas" width="1060" height="475"></canvas>
+
+          <!-- Dramatic End-of-Act Choice Overlay (Battle Entry or Next Chapter) -->
+          <div id="storyEndOverlay" class="story-end-overlay hidden" role="dialog" aria-modal="true">
+            <div class="story-end-card">
+              <span id="storyEndBadge" class="lore-badge">HỒI I HOÀN TẤT</span>
+              <h2 id="storyEndHeading">Giờ Giao Chiến Đã Điểm!</h2>
+              <p id="storyEndDesc"></p>
+              <div class="story-end-actions">
+                <button type="button" id="btnStoryEndPrimary" class="lacquer-btn gold-cta">▶ Bước Vào Giao Chiến</button>
+                <button type="button" id="btnStoryEndSecondary" class="lacquer-btn primary">Xem Tiếp Hồi Kết ▶</button>
+                <button type="button" id="btnStoryEndReplay" class="lacquer-btn secondary">↺ Xem Lại</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bottom Compact Giấy Dó Parchment Narration & Scene Controls Dock -->
+      <section class="story-narrative-dock">
+        <div class="story-narr-meta-row">
+          <div class="story-narr-titles">
+            <span id="storySpeaker" class="story-speaker-badge">Người Kể Chuyện</span>
+            <span id="storySceneTitle" class="story-scene-title">Hồi I · Mở Đầu (1/4)</span>
+          </div>
+          <div id="storySceneDots" class="story-dots-row" aria-label="Chọn phân cảnh"></div>
+        </div>
+
+        <div class="story-narr-body-row">
+          <p id="storyNarrationText" class="story-narration-text" title="Bấm vào khung chữ hoặc phím Space để hiện hết chữ / sang cảnh tiếp theo"></p>
+
+          <div class="story-playback-controls">
+            <button type="button" id="btnStoryPrev" class="story-ctrl-btn" title="Cảnh trước (←)">◀ Trước</button>
+            <button type="button" id="btnStoryPlayPause" class="story-ctrl-btn primary-ctrl">⏸ Tạm dừng</button>
+            <button type="button" id="btnStoryNext" class="story-ctrl-btn" title="Cảnh sau (→)">Tiếp ▶</button>
+            <button type="button" id="btnStorySkip" class="story-ctrl-btn skip-ctrl">Bỏ qua ⏭</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW 2: CẨM NANG HƯỚNG DẪN CHƠI MINH HỌA ==================== -->
+    <main id="viewGuide" class="app-view guide-view-compact hidden">
+      <section class="guide-header-card">
+        <div>
+          <span class="phase-tag">CẨM NANG NGHỆ NHÂN RỐI DÂY · ĐIỀU KHIỂN 2 TAY BẰNG CAMERA</span>
+          <h1>Hướng Dẫn Chơi &amp; 4 Thủ Ấn Tay Phải</h1>
+          <p class="lead">
+            Màn hình chia đôi kiểu sân khấu rối dây: <strong>nửa trên là khung Camera theo dõi 2 bàn tay</strong>,
+            <strong>nửa dưới là sân khấu 2.5D</strong> nơi dây rối phát sáng nối trực tiếp từ Tay Trái xuống nhân vật.
+          </p>
+        </div>
+        <div class="guide-header-actions">
+          <button type="button" id="btnGuideBackLobby" class="lacquer-btn secondary">◀ Sảnh Chờ</button>
+          <button type="button" id="btnGuideGoDojo" class="lacquer-btn primary">Vào Phòng Tập 2 Tay ▶</button>
+        </div>
+      </section>
+
+      <div class="guide-two-col">
+        <!-- LEFT HAND CARD -->
+        <article class="parchment-guide-card">
+          <div class="guide-left-row">
+            <canvas id="guideLeftHandCanvas" width="210" height="126" class="guide-canvas"></canvas>
+            <div>
+              <div class="guide-card-badge left-badge">TAY TRÁI · DÂY RỐI &amp; DI CHUYỂN</div>
+              <h3>Kéo Dây Rối Nâng Hạ &amp; Né Đòn</h3>
+              <ul class="guide-bullet-list">
+                <li><strong>Nâng / hạ tay trái:</strong> Nhấc rối bay vượt sóng thần, chướng ngại và đạn pháo.</li>
+                <li><strong>Đưa tay trái qua lại:</strong> Lướt tiến áp sát hoặc lùi về giữ khoảng cách.</li>
+                <li><strong>Dự phòng:</strong> Phím <code>W A S D</code> / <code>↑ ↓ ← →</code> hoặc kéo thanh gỗ bằng chuột.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- CAMERA SETUP & TIPS CARD -->
+        <article class="parchment-guide-card">
+          <div class="guide-card-badge tip-badge">TƯ THẾ CAMERA MƯỢT &amp; CHÍNH XÁC</div>
+          <div class="setup-tips-grid">
+            <div class="setup-tip-box">
+              <strong>1. Khoảng cách 50–80 cm</strong>
+              <p>Cả 2 bàn tay nằm gọn trong khung hình trên — Tay Trái bên trái, Tay Phải bên phải.</p>
+            </div>
+            <div class="setup-tip-box">
+              <strong>2. Ánh sáng rõ phía trước</strong>
+              <p>Tránh ngược sáng sau lưng để nhận diện khớp ngón tay nhanh, ổn định và không rung.</p>
+            </div>
+            <div class="setup-tip-box">
+              <strong>3. Giữ thủ ấn ~0,16 giây</strong>
+              <p>Vòng năng lượng quanh Tay Phải nạp đầy trong nháy mắt, hạn chế ra nhầm chiêu.</p>
+            </div>
+            <div class="setup-tip-box">
+              <strong>4. Song song Phím &amp; Chuột</strong>
+              <p>Không có webcam vẫn chơi mượt bằng <code>WASD</code> + <code>1, 2, 3, 4</code> / <code>J, K, L, Space</code>.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 4 RIGHT-HAND GESTURE ILLUSTRATION CARDS -->
+      <section class="guide-gestures-section">
+        <h2>Tay Phải — 4 Thủ Ấn Kích Hoạt Trọn Bộ 72 Chiêu Thức Riêng</h2>
+        <div class="guide-gestures-grid">
+          <article class="parchment-gesture-card">
+            <canvas id="guidePinchCanvas" width="160" height="118" class="guide-canvas"></canvas>
+            <span class="gesture-pill jade">CHIÊU 1 · PHÍM 1 / J</span>
+            <h3>Chụm Ngón Trỏ &amp; Cái (OK)</h3>
+            <p>Chụm đầu ngón cái + ngón trỏ (3 ngón còn lại mở nhẹ) để tung đòn chủ lực: <em>Ngọc Tiễn, Kiếm Khí, Liên Châu Nỏ Thần, SAM-2...</em></p>
+          </article>
+
+          <article class="parchment-gesture-card">
+            <canvas id="guidePeaceCanvas" width="160" height="118" class="guide-canvas"></canvas>
+            <span class="gesture-pill fire">CHIÊU 2 · PHÍM 2 / K</span>
+            <h3>Giơ 2 Ngón Chữ V</h3>
+            <p>Giơ tách ngón trỏ &amp; ngón giữa, gập 2 ngón còn lại để tung chiêu địa hình: <em>Dời Non, Cọc Bạch Đằng, Bão Tre, Bộc Phá Đồi A1...</em></p>
+          </article>
+
+          <article class="parchment-gesture-card">
+            <canvas id="guideOpenCanvas" width="160" height="118" class="guide-canvas"></canvas>
+            <span class="gesture-pill gold">CHIÊU 3 · PHÍM 3 / L</span>
+            <h3>Xòe Rộng Cả 5 Ngón</h3>
+            <p>Xòe rộng lòng bàn tay để tung đòn diện rộng / hỏa công: <em>Mưa Tên Lửa, Hỏa Hổ, Lưới Lửa Cao Xạ, 5 Cánh Quân...</em></p>
+          </article>
+
+          <article class="parchment-gesture-card">
+            <canvas id="guideFistCanvas" width="160" height="118" class="guide-canvas"></canvas>
+            <span class="gesture-pill crimson">CHIÊU 4 · PHÍM 4 / SPACE</span>
+            <h3>Nắm Chặt Nắm Đấm</h3>
+            <p>Gập chặt cả 4 ngón tạo nắm đấm để bật <strong>Hào Quang Bảo Hộ Đặc Trưng</strong> của riêng từng anh hùng (Trống Đồng, Rồng Lý, Tường Lửa Số...).</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW 3: PHÒNG TẬP 2 TAY — PRO 2-COLUMN DESKTOP COCKPIT (100VH FIT) ==================== -->
+    <main id="viewDojo" class="app-view dojo-cockpit hidden">
+      <!-- Slim 1-Row Top Cockpit Toolbar -->
+      <section class="dojo-top-bar">
+        <button type="button" id="btnDojoCamera" class="lacquer-btn primary compact-btn">Bật Camera 2 Tay</button>
+
+        <label class="dojo-select-chip">
+          Anh hùng:
+          <select id="dojoHeroSelect"></select>
+        </label>
+
+        <label class="slider-chip compact-chip" title="Kéo sang trái để dây rối đầm mượt, sang phải để phản hồi tức thì">
+          Độ nhạy tay
+          <input type="range" id="dojoSliderSmooth" min="0.12" max="0.52" step="0.02" value="0.28" />
+        </label>
+
+        <label class="check-chip compact-chip">
+          <input type="checkbox" id="dojoChkMirror" checked /> Lật gương
+        </label>
+
+        <div class="dojo-hit-pill">Trúng đích: <strong id="dojoHitCounter">0</strong></div>
+
+        <button type="button" id="btnDojoReset" class="lacquer-btn secondary compact-btn">Đặt lại</button>
+        <button type="button" id="btnDojoBackLobby" class="lacquer-btn secondary compact-btn">◀ Sảnh Chờ</button>
+      </section>
+
+      <!-- Hidden video feed rendered directly onto the top half of unified #dojoCanvas -->
+      <video id="dojoWebcamVideo" class="hidden-video" playsinline muted></video>
+
+      <!-- Main 2-Column Cockpit: Left = Full Split-Screen Stage · Right = Telemetry + Skills + 5-Step Checklist -->
+      <div class="dojo-cockpit-body">
+        <div class="dojo-stage-wrap">
+          <section class="dojo-stage-shell">
+            <canvas id="dojoCanvas" width="1060" height="620"></canvas>
+          </section>
+        </div>
+
+        <aside class="dojo-sidebar">
+          <!-- 1. Live Camera & Dual-Hand Tracking Telemetry -->
+          <div class="dojo-side-card">
+            <div class="side-card-head">
+              <h3>Trạng Thái Tracking 2 Tay</h3>
+              <span id="dojoAiFpsPill" class="ai-fps-badge">Ảo 60fps</span>
+            </div>
+            <div id="dojoCamStatus" class="dojo-status-bar" data-state="idle">
+              Chế độ Bàn phím / Chuột ảo — bấm Bật Camera để dùng 2 tay thật.
+            </div>
+            <div class="hand-telemetry-row">
+              <div id="dojoLeftPill" class="hand-tel-chip" data-on="0">Tay Trái: Chờ</div>
+              <div id="dojoRightPill" class="hand-tel-chip" data-on="0">Tay Phải: Chờ</div>
+            </div>
+            <div id="dojoGesturePill" class="gesture-live-chip">Thủ ấn hiện tại: Sẵn sàng</div>
+          </div>
+
+          <!-- 2. 4 Quick-Cast Signature Skills -->
+          <div class="dojo-side-card">
+            <div class="side-card-head">
+              <h3>4 Chiêu Thức Anh Hùng</h3>
+              <span class="side-key-hint">Phím 1–4</span>
+            </div>
+            <div id="dojoQuickSkills" class="dojo-skill-stack"></div>
+          </div>
+
+          <!-- 3. 5-Step Graduation Checklist -->
+          <div class="parchment-drill-card compact-drill">
+            <h3>5 Bài Tập Chuẩn Hóa</h3>
+            <ul id="dojoChecklist" class="drill-list"></ul>
+            <div id="dojoGradBanner" class="dojo-grad-banner hidden">
+              XUẤT SẮC! BẠN ĐÃ LÀM CHỦ RỐI DÂY 2 TAY!
+            </div>
+            <p class="dojo-mini-tip">
+              Tắt Camera: giữ chuột kéo thanh gỗ (hoặc <code>WASD</code>) + bấm 4 vòng tròn thủ ấn.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ==================== VIEW 4: THƯ VIỆN ART 18 MÀN (PRESERVED PHASE 1B STUDIO) ==================== -->
+    <main id="viewGallery" class="app-view hidden">
+      <div class="studio-page embedded-studio">
+        <header class="studio-header">
+          <div class="header-top">
+            <div>
+              <span class="phase-tag">PHẦN 1B · THƯ VIỆN ART TRỌN BỘ 18 MÀN LỊCH SỬ VIỆT NAM (72 CHIÊU THỨC)</span>
+              <h1>Bảo Tàng Nhân Vật, Boss &amp; Bối Cảnh 2.5D</h1>
+              <p class="lead">
+                Toàn bộ 18 màn chơi, 18 Anh Hùng, 18 Boss &amp; 13 lớp quân địch đã hoàn thiện ở Phần 1B.
+              </p>
+            </div>
+            <div class="stage-nav-arrows">
+              <button id="btnPrevStage" class="nav-arrow-btn">◀ Màn trước</button>
+              <span id="stageCounter" class="stage-counter">Màn 1 / 18</span>
+              <button id="btnNextStage" class="nav-arrow-btn">Màn sau ▶</button>
+            </div>
+          </div>
+          <div id="eraTabs" class="era-tabs"></div>
+          <div id="stageStrip" class="stage-strip"></div>
+        </header>
+
+        <section class="preview-card">
+          <canvas id="stagePreviewCanvas" width="1200" height="540"></canvas>
+          <div class="controls-bar">
+            <div class="ctrl-group">
+              <span class="ctrl-title">Kiểm tra chiều sâu 2.5D:</span>
+              <label class="slider-chip">
+                Độ cao nhân vật
+                <input type="range" id="sliderAltitude" min="0" max="1" step="0.02" value="0.16" />
+              </label>
+              <label class="slider-chip">
+                Mực nước / Thủy triều
+                <input type="range" id="sliderWater" min="0" max="1" step="0.02" value="0.32" />
+              </label>
+              <label class="check-chip"><input type="checkbox" id="chkStrings" checked /> Hiện dây rối</label>
+            </div>
+
+            <div class="ctrl-group">
+              <span class="ctrl-title">Biểu cảm rối:</span>
+              <button class="mini-btn expr-btn active" data-expr="happy">Hào sảng</button>
+              <button class="mini-btn expr-btn" data-expr="battle">Chiến đấu</button>
+              <button class="mini-btn expr-btn" data-expr="hurt">Trúng đòn</button>
+              <button class="mini-btn expr-btn" data-expr="epic">Bùng nộ</button>
+            </div>
+
+            <div class="ctrl-group skill-bar-row">
+              <span id="skillBarTitle" class="ctrl-title">Bộ 4 chiêu thức riêng:</span>
+              <div id="dynamicSkillButtons" class="skill-set"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="sheet-section">
+          <h2 id="stageSheetTitle">Chi Tiết Nhân Vật, Boss &amp; Bối Cảnh Màn Đang Chọn</h2>
+          <div class="sheet-grid">
+            <div class="char-card">
+              <canvas id="cardHero" width="280" height="240"></canvas>
+              <h3 id="cardHeroName">Anh Hùng</h3>
+              <p id="cardHeroDesc"></p>
+            </div>
+            <div class="char-card">
+              <canvas id="cardBoss" width="280" height="240"></canvas>
+              <h3 id="cardBossName">Boss Màn Chơi</h3>
+              <p id="cardBossDesc"></p>
+            </div>
+            <div class="char-card">
+              <canvas id="cardMinions" width="280" height="240"></canvas>
+              <h3>Quân Địch &amp; Chướng Ngại</h3>
+              <p id="cardMinionsDesc"></p>
+            </div>
+            <div class="char-card lore-card">
+              <span id="loreBadge" class="lore-badge">Mốc Lịch Sử</span>
+              <h3 id="loreHeading">Bối Cảnh Lịch Sử</h3>
+              <p id="loreText" class="lore-body"></p>
+              <div id="loreSkillsList" class="lore-skills"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="gallery-section">
+          <div class="gallery-header">
+            <h2>Bảng Tổng Hợp Trọn Bộ 18 Anh Hùng Lịch Sử Việt Nam</h2>
+          </div>
+          <div id="allHeroesGrid" class="heroes-18-grid"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="src/mainApp.js"></script>
+</body>
+</html>
