@@ -4,6 +4,7 @@ import { CartoonDiorama25D } from "../art/diorama25D.js";
 import { CleanCartoonVfx } from "../art/cartoonVfx.js";
 import { drawHeroSignatureAura } from "../art/stageAuras18.js";
 import { roundRectPath } from "../art/watercolorEngine.js";
+import { loadCampaignProgress } from "../game/battleEngine.js";
 
 /**
  * PHASE 2 — SẢNH CHỜ CUỘN SỬ 18 MÀN (VIETNAMESE PUPPET THEATER CAMPAIGN LOBBY)
@@ -138,6 +139,9 @@ export class LobbyViewController {
     this.btnPracticeStage = document.getElementById("btnLobbyPracticeStage");
     this.btnOpenGuide = document.getElementById("btnLobbyOpenGuide");
     this.btnStartCampaign = document.getElementById("btnLobbyStartCampaign");
+    this.btnBossRush = document.getElementById("btnLobbyBossRush");
+    this.btnPrevStage = document.getElementById("btnLobbyPrevStage");
+    this.btnNextStage = document.getElementById("btnLobbyNextStage");
     this.campaignNoticeModal = document.getElementById("campaignRoadmapModal");
     this.btnCloseNotice = document.getElementById("btnCloseRoadmapModal");
     this.btnModalGoDojo = document.getElementById("btnModalGoDojo");
@@ -148,7 +152,26 @@ export class LobbyViewController {
     this.lastTs = performance.now();
 
     this._initUI();
+    this.refreshProgressBadges();
     this.selectStage(1);
+  }
+
+  refreshProgressBadges() {
+    const prog = loadCampaignProgress();
+    for (const card of this.stageCardElements) {
+      const n = Number(card.dataset.num);
+      const badge = card.querySelector(".scroll-clear-badge");
+      const rec = prog.cleared[n];
+      if (!badge) continue;
+      if (rec) {
+        badge.textContent = `★ ${rec.bestRank}`;
+        badge.classList.remove("hidden");
+        card.classList.add("stage-cleared");
+      } else {
+        badge.classList.add("hidden");
+        card.classList.remove("stage-cleared");
+      }
+    }
   }
 
   _initUI() {
@@ -165,7 +188,8 @@ export class LobbyViewController {
       const btn = document.createElement("button");
       btn.className = "lobby-era-pill";
       btn.dataset.era = era.id;
-      btn.textContent = `${era.roman}. ${era.name}`;
+      btn.textContent = `${era.roman}`;
+      btn.title = `Kỷ nguyên ${era.roman} · ${era.name}`;
       btn.addEventListener("click", () => this.setEraFilter(era.id));
       this.eraFilterBar.appendChild(btn);
     }
@@ -210,7 +234,7 @@ export class LobbyViewController {
       const meta = document.createElement("div");
       meta.className = "scroll-stage-meta";
       meta.innerHTML = `
-        <span class="scroll-stage-num">Màn ${st.num} · ${st.year}</span>
+        <span class="scroll-stage-num">Màn ${st.num} · ${st.year} <span class="scroll-clear-badge hidden"></span></span>
         <strong class="scroll-stage-name">${st.shortName}</strong>
         <span class="scroll-stage-loc">${st.location}</span>
       `;
@@ -233,6 +257,17 @@ export class LobbyViewController {
       this.btnOpenGuide.addEventListener("click", () => {
         if (this.callbacks.onOpenGuide) this.callbacks.onOpenGuide();
       });
+    }
+    if (this.btnBossRush) {
+      this.btnBossRush.addEventListener("click", () => {
+        if (this.callbacks.onStartBossRush) this.callbacks.onStartBossRush();
+      });
+    }
+    if (this.btnPrevStage) {
+      this.btnPrevStage.addEventListener("click", () => this.selectStage(this.selectedStageNum - 1));
+    }
+    if (this.btnNextStage) {
+      this.btnNextStage.addEventListener("click", () => this.selectStage(this.selectedStageNum + 1));
     }
     if (this.btnStartCampaign) {
       this.btnStartCampaign.addEventListener("click", () => {
@@ -288,29 +323,33 @@ export class LobbyViewController {
     this.state.activeAuraUntil = 0;
 
     for (const card of this.stageCardElements) {
-      card.classList.toggle("active", Number(card.dataset.num) === safeNum);
+      const isActive = Number(card.dataset.num) === safeNum;
+      card.classList.toggle("active", isActive);
+      if (isActive && typeof card.scrollIntoView === "function") {
+        try { card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); } catch (_) {}
+      }
     }
 
     const era = ERAS.find((e) => e.id === st.eraId);
-    this.briefEraBadge.textContent = era ? `Kỷ nguyên ${era.roman} · ${era.name} · ${st.year}` : st.year;
-    this.briefTitle.textContent = `Màn ${st.num}: ${st.shortName}`;
+    this.briefEraBadge.textContent = era ? `Kỷ nguyên ${era.roman} · ${st.year}` : st.year;
+    this.briefTitle.textContent = `Màn ${st.num} · ${st.shortName}`;
     this.briefLocation.textContent = st.location;
     this.briefLore.textContent = st.lore;
-    this.briefHeroName.textContent = st.heroName;
-    this.briefBossName.textContent = st.bossName;
+    this.briefHeroName.textContent = st.heroName.split("(")[0].trim();
+    this.briefBossName.textContent = st.bossName.split("(")[0].trim();
 
-    // 4 Interactive Gesture Skill Cards (clicking previews the REAL VFX on the Lobby canvas!)
+    // 4 Sleek Interactive Skill Preview Chips (clicking previews live VFX on the giant stage!)
     this.briefSkillsEl.innerHTML = "";
     st.skills.forEach((sk, idx) => {
-      const tag = SKILL_GESTURE_TAGS[idx] || SKILL_GESTURE_TAGS[0];
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = `lobby-skill-card ${sk.accent || "fx-gold"}`;
+      btn.className = `lobby-skill-chip ${sk.accent || "fx-gold"}`;
       const cleanName = String(sk.label || "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
       btn.innerHTML = `
-        <span class="lobby-skill-gesture">${tag.text}</span>
-        <strong class="lobby-skill-name">${cleanName}</strong>
+        <span class="chip-num">${idx + 1}</span>
+        <span class="chip-label">${cleanName}</span>
       `;
+      btn.title = `Bấm xem thử chiêu ${idx + 1}: ${cleanName}`;
       btn.addEventListener("click", () => this.previewSkill(idx));
       this.briefSkillsEl.appendChild(btn);
     });
@@ -323,8 +362,8 @@ export class LobbyViewController {
     const rect = { x: 0, y: 0, w: this.stageCanvas.width, h: this.stageCanvas.height };
     const gy = this.diorama.getGroundY(rect) + this.diorama.camY * 0.85;
     const wy = this.diorama.getWaterSurfaceY(rect, st.defaultWater, st.stageKind, st);
-    const heroX = 188;
-    const heroY = gy - 68;
+    const heroX = 290;
+    const heroY = gy - 72;
     triggerStageSkillVfx(this.vfx, this.state, sk, {
       heroX,
       heroY,
@@ -382,13 +421,13 @@ export class LobbyViewController {
     });
 
     const gy = this.diorama.getGroundY(rect) + this.diorama.camY * 0.85;
-    const heroX = 188;
-    const heroY = gy - 66 + Math.sin(now * 0.004) * 5;
+    const heroX = 290;
+    const heroY = gy - 72 + Math.sin(now * 0.004) * 5;
     const auraActive = this.state.activeAuraId && now < this.state.activeAuraUntil;
 
-    this.diorama.drawGroundShadow(ctx, rect, heroX, gy - 10, 36);
+    this.diorama.drawGroundShadow(ctx, rect, heroX, gy - 10, 42);
     if (auraActive) {
-      drawHeroSignatureAura(ctx, this.state.activeAuraId, heroX + 4, heroY - 22, 76, now, 0.94, "back", this.state.activeAuraSeal);
+      drawHeroSignatureAura(ctx, this.state.activeAuraId, heroX + 4, heroY - 22, 86, now, 0.94, "back", this.state.activeAuraSeal);
     }
 
     const anchors = drawHeroById(
@@ -397,7 +436,7 @@ export class LobbyViewController {
       {
         x: heroX,
         y: heroY,
-        scale: 0.92,
+        scale: 1.04,
         tilt: Math.sin(now * 0.0025) * 0.04,
         runPhase: now * 0.0085,
         expression: "happy",
@@ -409,22 +448,22 @@ export class LobbyViewController {
     );
 
     if (st.bossId !== "b52_boss") {
-      this.diorama.drawGroundShadow(ctx, rect, rect.w - 175, gy - 10, 46);
+      this.diorama.drawGroundShadow(ctx, rect, rect.w - 250, gy - 10, 52);
     }
     drawBossById(
       ctx,
       st.bossId,
       {
-        x: rect.w - 175,
-        y: gy - 72,
-        scale: 0.94,
+        x: rect.w - 250,
+        y: gy - 76,
+        scale: 1.06,
         thrust: this.state.thrust,
       },
       now
     );
 
     if (auraActive) {
-      drawHeroSignatureAura(ctx, this.state.activeAuraId, heroX + 4, heroY - 22, 76, now, 0.94, "front", this.state.activeAuraSeal);
+      drawHeroSignatureAura(ctx, this.state.activeAuraId, heroX + 4, heroY - 22, 86, now, 0.94, "front", this.state.activeAuraSeal);
     }
 
     this.vfx.draw(ctx, rect);
@@ -457,22 +496,6 @@ export class LobbyViewController {
       ctx.restore();
     }
 
-    ctx.restore();
-
-    // Subtle "Bấm vào thẻ chiêu bên dưới để xem thử hiệu ứng" corner pill
-    ctx.save();
-    ctx.font = '700 12px "Be Vietnam Pro", "Segoe UI", sans-serif';
-    const label = `Màn ${st.num} · ${st.shortName} (${st.year})`;
-    const pw = Math.min(rect.w - 120, Math.max(240, Math.ceil(ctx.measureText(label).width) + 28));
-    ctx.fillStyle = "rgba(28, 12, 14, 0.84)";
-    ctx.strokeStyle = "rgba(234, 179, 8, 0.65)";
-    ctx.lineWidth = 1.4;
-    roundRectPath(ctx, 52, 18, pw, 30, 9);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#fef08a";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, 66, 33.5, pw - 22);
     ctx.restore();
   }
 }

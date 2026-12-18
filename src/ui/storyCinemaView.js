@@ -261,6 +261,11 @@ export class StoryCinemaController {
     this._enterScene(0, true);
   }
 
+  _getCurrentSceneKey() {
+    const sPad = String(this.stageNum).padStart(2, "0");
+    return `m${sPad}_${this.act}_${this.sceneIdx}`;
+  }
+
   _enterScene(idx, playGong = false) {
     const list = this._getCurrentScenes();
     this.sceneIdx = clamp(idx, 0, Math.max(0, list.length - 1));
@@ -282,7 +287,7 @@ export class StoryCinemaController {
       if (this.active) {
         if (playGong) this.audio.playChapterGong(sc.mood);
         this.audio.startAmbience(sc.mood);
-        this.audio.speakVietnamese(sc.text);
+        this.audio.speakVietnamese(sc.text, null, this._getCurrentSceneKey());
       }
     }
 
@@ -371,9 +376,9 @@ export class StoryCinemaController {
       if (this.endBadge) this.endBadge.textContent = `HỒI I HOÀN TẤT · MÀN ${st.num}`;
       if (this.endHeading) this.endHeading.textContent = `Giờ Giao Chiến Đã Điểm — ${st.shortName}!`;
       if (this.endDesc) {
-        this.endDesc.textContent = `Hai bên đã đối mặt trên sân khấu 2.5D! Bạn có thể vào luyện/giao chiến 2 tay ngay hoặc xem trước Hồi Kết sau chiến thắng của ${script.chapterName}.`;
+        this.endDesc.textContent = `Hai bên đã đối mặt trên sân khấu 2.5D! Bước vào trận chiến thực chiến đánh bại ${st.bossName} để mở khóa trọn vẹn Hồi Kết của ${script.chapterName}.`;
       }
-      if (this.btnEndPrimary) this.btnEndPrimary.textContent = "▶ Bước Vào Giao Chiến (Phòng Tập 2 Tay)";
+      if (this.btnEndPrimary) this.btnEndPrimary.textContent = "▶ Bước Vào Trận Chiến Thực Chiến!";
       if (this.btnEndSecondary) this.btnEndSecondary.textContent = "Xem Tiếp Hồi Kết (Sau Thắng Trận) ▶";
       if (this.btnEndReplay) this.btnEndReplay.textContent = "↺ Xem Lại Hồi I";
     } else {
@@ -401,7 +406,7 @@ export class StoryCinemaController {
         this.audio.playChapterGong(sc.mood);
         this.audio.startAmbience(sc.mood);
         if (this.playing) {
-          this.audio.speakVietnamese(sc.text);
+          this.audio.speakVietnamese(sc.text, null, this._getCurrentSceneKey());
         }
       }
       this._syncAudioButtons();

@@ -60,7 +60,7 @@ export const CAMPAIGN_STAGES = [
     skills: [
       { id: "jade", label: "✨ Ngọc Tiễn Tản Viên", accent: "fx-jade", fx: "jade_bolt" },
       { id: "doinon", label: "⛰️ Dời Non Lấp Bể", accent: "fx-earth", fx: "doi_non" },
-      { id: "wave", label: "🌊 Sóng Thần Thủy Tinh", accent: "fx-water", fx: "tidal_wave" },
+      { id: "rockfall", label: "🪨 Lở Núi Tản Viên", accent: "fx-fire", fx: "rolling_boulders" },
       { id: "shield", label: "🥁 Khiên Trống Đồng", accent: "fx-gold", fx: "dongson_shield" },
     ],
   },
@@ -354,9 +354,9 @@ export const CAMPAIGN_STAGES = [
       waterFoam: "#e0f2fe",
     },
     skills: [
-      { id: "poem_wave", label: "📜 Thơ Thần Nam Quốc Sơn Hà", accent: "fx-gold", fx: "poem_scroll", text: "NAM QUỐC SƠN HÀ" },
-      { id: "river_stakes", label: "🎋 Hào Chông Như Nguyệt", accent: "fx-wood", fx: "river_cheval" },
       { id: "night_raid", label: "🌙 Ánh Kiếm Đêm Sông Cầu", accent: "fx-jade", fx: "moon_slashes" },
+      { id: "river_stakes", label: "🎋 Hào Chông Như Nguyệt", accent: "fx-wood", fx: "river_cheval" },
+      { id: "poem_wave", label: "📜 Thơ Thần Nam Quốc Sơn Hà", accent: "fx-gold", fx: "poem_scroll", text: "NAM QUỐC SƠN HÀ" },
       { id: "ly_aura", label: "🐉 Kim Long Thời Lý", accent: "fx-crimson", fx: "aura_ly_dragon", seal: "LÝ" },
     ],
   },
@@ -403,9 +403,9 @@ export const CAMPAIGN_STAGES = [
       waterFoam: "#ffe4c4",
     },
     skills: [
-      { id: "hich", label: "📜 Hịch Tướng Sĩ Sát Thát", accent: "fx-gold", fx: "poem_scroll", text: "SÁT THÁT · ĐÔNG A" },
       { id: "fireboats", label: "⛵ Hỏa Thuyền Liên Hoàn", accent: "fx-fire", fx: "fire_boats" },
       { id: "stakes1288", label: "🔥 Trận Cọc Lửa Bạch Đằng", accent: "fx-wood", fx: "flaming_stakes" },
+      { id: "hich", label: "📜 Hịch Tướng Sĩ Sát Thát", accent: "fx-gold", fx: "poem_scroll", text: "SÁT THÁT · ĐÔNG A" },
       { id: "donga", label: "🚩 Hào Khí Đông A", accent: "fx-crimson", fx: "aura_donga", seal: "TRẦN" },
     ],
   },
@@ -699,9 +699,9 @@ export const CAMPAIGN_STAGES = [
       waterFoam: "#e6f2f5",
     },
     skills: [
-      { id: "artillery54", label: "💣 Lựu Pháo 105 Vượt Đèo", accent: "fx-fire", fx: "howitzer_rain" },
-      { id: "a1_blast", label: "💥 Khối Bộc Phá Đồi A1", accent: "fx-crimson", fx: "satchel_blast" },
       { id: "trench_shot", label: "🎯 Xung Phong Giao Thông Hào", accent: "fx-jade", fx: "trench_dash" },
+      { id: "a1_blast", label: "💥 Khối Bộc Phá Đồi A1", accent: "fx-crimson", fx: "satchel_blast" },
+      { id: "artillery54", label: "💣 Lựu Pháo 105 Vượt Đèo", accent: "fx-fire", fx: "howitzer_rain" },
       { id: "victory54", label: "🌺 Quyết Chiến Quyết Thắng", accent: "fx-gold", fx: "aura_dienbien", seal: "1954" },
     ],
   },
@@ -749,7 +749,7 @@ export const CAMPAIGN_STAGES = [
     },
     skills: [
       { id: "sam2", label: "🚀 Rồng Lửa SAM-2", accent: "fx-fire", fx: "sam_missile" },
-      { id: "radar", label: "📡 Radar Xuyên Nhiễu Khóa Đích", accent: "fx-jade", fx: "radar_lock" },
+      { id: "radar", label: "📡 Radar Xuyên Nhiễu", accent: "fx-jade", fx: "radar_lock" },
       { id: "flak", label: "💥 Lưới Lửa Cao Xạ Hà Nội", accent: "fx-crimson", fx: "flak_sky_web" },
       { id: "thanglong72", label: "🐉 Rồng Bay Đêm Thăng Long", accent: "fx-gold", fx: "aura_thanglong_sky", seal: "1972" },
     ],
@@ -797,8 +797,8 @@ export const CAMPAIGN_STAGES = [
       waterFoam: "#f0f9ff",
     },
     skills: [
-      { id: "tank_ram", label: "🚜 Xe Tăng 390 Húc Cổng", accent: "fx-crimson", fx: "tank_gate_ram" },
       { id: "tank_shell", label: "💥 Đạn Xuyên Giáp 100mm", accent: "fx-fire", fx: "tank_ap_shell" },
+      { id: "tank_ram", label: "🚜 Xe Tăng 390 Húc Cổng", accent: "fx-crimson", fx: "tank_gate_ram" },
       { id: "five_wings", label: "⚡ Năm Cánh Quân Thần Tốc", accent: "fx-jade", fx: "five_wing_arrows" },
       { id: "liberation", label: "🚩 Khải Hoàn Thống Nhất 30/4", accent: "fx-gold", fx: "aura_liberation", seal: "30/4" },
     ],
@@ -897,9 +897,9 @@ export const CAMPAIGN_STAGES = [
     },
     skills: [
       { id: "antimalware", label: "⚡ Tia Quét Diệt Mã Độc", accent: "fx-jade", fx: "cyber_scan" },
-      { id: "firewall", label: "🛡️ Tường Lửa Trống Đồng Số", accent: "fx-gold", fx: "cyber_dongson_firewall" },
       { id: "anti_deepfake", label: "🔍 Xác Thực Chống Deepfake", accent: "fx-water", fx: "data_purge" },
-      { id: "encrypt", label: "🔐 Ma Trận Mã Hóa Chủ Quyền", accent: "fx-crimson", fx: "aura_cyber_vault", seal: "AN NINH SỐ" },
+      { id: "cyber_net", label: "📡 Lưới Khóa Mã Độc Toàn Mạng", accent: "fx-crimson", fx: "radar_lock" },
+      { id: "firewall", label: "🛡️ Tường Lửa Trống Đồng Số", accent: "fx-gold", fx: "cyber_dongson_firewall", seal: "AN NINH SỐ" },
     ],
   },
 ];

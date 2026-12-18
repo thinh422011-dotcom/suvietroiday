@@ -79,8 +79,10 @@ export class StoryAudioEngine {
       typeof window !== "undefined" &&
       /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(window.location.hostname || "");
     this._apiTtsAvailable = isLocalHost ? null : false; // Skip /api/tts 404 round-trip on GitHub Pages / static hosts!
+    this._staticPackAvailable = null; // Auto-detects ./audio/story/m01_intro_0.mp3 on first narration!
     this._prefetchedAudio = null;
     this._prefetchedUrl = "";
+    this._lastSceneKey = "";
 
     this._initVoiceDiscovery();
   }
@@ -156,7 +158,7 @@ export class StoryAudioEngine {
   unlockAudio() {
     this._ensureCtx();
     if (this.voiceEnabled && this.voiceStatus === "blocked" && this._lastText) {
-      this.speakVietnamese(this._lastText);
+      this.speakVietnamese(this._lastText, null, this._lastSceneKey);
     }
   }
 
@@ -322,11 +324,46 @@ export class StoryAudioEngine {
     }
   }
 
-  // ==================== 3-TIER NORTHERN VIETNAMESE MALE NARRATOR ENGINE ====================
+  // ==================== 4-TIER NORTHERN VIETNAMESE MALE NARRATOR ENGINE ====================
 
-  speakVietnamese(text, onComplete = null) {
+  _waitForVoicesReady(timeoutMs = 450) {
+    return new Promise((resolve) => {
+      if (typeof window === "undefined" || typeof window.speechSynthesis === "undefined") {
+        resolve();
+        return;
+      }
+      const cur = this._findBrowserVietnameseVoices();
+      if (cur.male) {
+        resolve();
+        return;
+      }
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        try {
+          this._cachedVoices = window.speechSynthesis.getVoices() || [];
+        } catch (_) {}
+        resolve();
+      };
+      const prevHandler = window.speechSynthesis.onvoiceschanged;
+      window.speechSynthesis.onvoiceschanged = () => {
+        if (typeof prevHandler === "function") {
+          try { prevHandler(); } catch (_) {}
+        }
+        const check = this._findBrowserVietnameseVoices();
+        if (check.male || (this._cachedVoices && this._cachedVoices.length > 0)) {
+          finish();
+        }
+      };
+      setTimeout(finish, timeoutMs);
+    });
+  }
+
+  async speakVietnamese(text, onComplete = null, sceneKey = "") {
     this.stopSpeech();
     this._lastText = text || "";
+    this._lastSceneKey = sceneKey || "";
     if (!this.voiceEnabled || !text) {
       this._setVoiceStatus(this.voiceEnabled ? "ready" : "off");
       return;
@@ -336,9 +373,53 @@ export class StoryAudioEngine {
     const chunks = splitVietnameseChunks(text, 185);
     if (chunks.length === 0) return;
 
+    // TIER 0: Pre-baked Static Nam Minh MP3 Pack (`./audio/story/m01_intro_0.mp3`) — works on ALL browsers & GitHub Pages!
+    const isHttpOrigin = typeof window !== "undefined" && /^https?:$/i.test(window.location.protocol);
+    if (sceneKey && isHttpOrigin && this._staticPackAvailable !== false) {
+      try {
+        const staticUrl = `./audio/story/${sceneKey}.mp3`;
+        const res = await fetch(staticUrl, { cache: "force-cache" });
+        if (token !== this._speechToken) return;
+        if (res.ok) {
+          this._staticPackAvailable = true;
+          const blob = await res.blob();
+          if (token !== this._speechToken) return;
+          const blobUrl = URL.createObjectURL(blob);
+          this._playAudioChunkUrl(
+            blobUrl,
+            true,
+            "namminh-static",
+            false,
+            token,
+            () => {
+              this._setVoiceStatus("ready", "namminh-static");
+              if (typeof onComplete === "function") onComplete();
+            },
+            () => this._continueBrowserAndFallbackTts(chunks, token, onComplete)
+          );
+          return;
+        } else if (res.status === 404) {
+          this._staticPackAvailable = false;
+        }
+      } catch (_) {
+        if (token !== this._speechToken) return;
+        this._staticPackAvailable = false;
+      }
+    }
+
+    await this._continueBrowserAndFallbackTts(chunks, token, onComplete);
+  }
+
+  async _continueBrowserAndFallbackTts(chunks, token, onComplete) {
+    if (token !== this._speechToken || !this.voiceEnabled) return;
+
+    // Wait briefly for Edge's online `Microsoft NamMinh Online (Natural)` neural voice list to populate on GitHub Pages!
+    await this._waitForVoicesReady(420);
+    if (token !== this._speechToken || !this.voiceEnabled) return;
+
     const { male: nativeMaleVoice, any: nativeAnyVi } = this._findBrowserVietnameseVoices();
 
-    // TIER 1: Native Browser Northern Male Neural Voice (`Microsoft NamMinh Online (Natural)` in Edge!)
+    // TIER 1: Native Browser Northern Male Neural Voice (`Microsoft NamMinh Online (Natural)` in Microsoft Edge!)
     if (nativeMaleVoice) {
       this._speakViaWebSpeechChunks(chunks, 0, token, nativeMaleVoice, true, onComplete, () => {
         // Watchdog fallback if browser voice stalls!
@@ -349,7 +430,7 @@ export class StoryAudioEngine {
       return;
     }
 
-    // TIER 2 & 3: Local Server `/api/tts` (vi-VN-NamMinhNeural MP3!) -> Direct HTML5 Audio -> Browser Fallback
+    // TIER 2 & 3: Local Server `/api/tts` -> Direct HTML5 Audio (1.18x brisk + pre-buffered!) -> Browser Fallback
     this._speakViaAudioTtsChunks(chunks, 0, token, onComplete, nativeAnyVi);
   }
 
