@@ -1,9 +1,4 @@
-# Bộ nhớ đệm giọng đọc do server.ps1 tạo ra
 audio_cache/
-
-# File tạm / hệ điều hành / editor
-Thumbs.db
 .DS_Store
+Thumbs.db
 *.log
-.vscode/
-.idea/

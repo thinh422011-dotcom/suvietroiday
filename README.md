@@ -1,32 +1,19 @@
-# Sử Việt Rối Dây
+# Sử Việt Rối Dây — Game Điều Khiển Rối Dây 2 Tay Bằng Camera (18 Màn Lịch Sử Việt Nam)
 
-Game rối dây điều khiển bằng **2 bàn tay qua webcam** (MediaPipe Hands), lấy cảm hứng từ truyền thuyết và lịch sử Việt Nam. Phong cách hoạt hình dân gian Giấy Dó · Gỗ Mít · Sơn Mài · Đông Sơn.
+**Sử Việt Rối Dây** là trò chơi hành động – kể chuyện sử Việt lấy cảm hứng từ nghệ thuật **Rối Dây · Giấy Dó · Sơn Mài · Trống Đồng Đông Sơn**, điều khiển trực tiếp bằng **2 bàn tay qua Webcam (MediaPipe Hands)** hoặc bàn phím/chuột.
 
-## Tính năng hiện có
-- Sảnh chờ 18 màn theo dòng lịch sử (Sơn Tinh – Thủy Tinh → Không gian số)
-- 18 anh hùng, 18 boss, 72 chiêu thức, bối cảnh 2.5D
-- Phim hoạt hình kể chuyện (Hồi I mở đầu, Hồi II hồi kết) kèm nhạc ngũ cung và giọng kể
-- Phòng tập 2 tay (tay trái điều khiển rối, tay phải ra 4 thủ ấn) và cẩm nang hướng dẫn
-- Thư viện art
+## Điểm Nổi Bật
+- **18 Màn Chơi Theo Chiều Dài Lịch Sử Việt Nam (6 Kỷ Nguyên):** Từ *Sơn Tinh – Thủy Tinh*, *Thánh Gióng*, *An Dương Vương*, *Hai Bà Trưng*, *Ngô Quyền*, *Đinh Bộ Lĩnh*, *Lý Thường Kiệt*, *Trần Hưng Đạo*, *Lê Lợi*, *Quang Trung* đến *Cách Mạng Tháng 8 (1945)*, *Điện Biên Phủ (1954)*, *Điện Biên Phủ Trên Không (1972)*, *Đại Thắng 30/4/1975*, *Hải Quân Trường Sa* và *Mặt Trận Không Gian Số*.
+- **Phim Hoạt Hình 2D Kể Chuyện (126 Phân Cảnh):** Mỗi màn đều có **Hồi I (Mở Đầu)** trước khi vào trận và **Hồi II (Hồi Kết)** sau khi chiến thắng, kèm nhạc ngũ cung & thuyết minh tiếng Việt.
+- **Điều Khiển 2 Tay Siêu Mượt:**
+  - **Tay Trái:** Kéo thanh rối điều khiển nhân vật bay, lướt, né đòn (dự phòng: `W A S D` / mũi tên).
+  - **Tay Phải — 4 Thủ Ấn Ra Chiêu (dự phòng: Phím `1–4`):**
+    1. **Chụm Trỏ (`1`):** Đòn chủ lực tự ngắm mục tiêu mặt đất & trên không.
+    2. **2 Ngón V (`2`):** Phá đạn địch / địa hình kèm hoạt ảnh vũ khí đặc trưng.
+    3. **Xòe 5 Ngón (`3`):** Tuyệt chiêu toàn trường với 18 tranh minh họa độc bản.
+    4. **Nắm Đấm (`4`):** Hào quang bảo hộ Trống Đồng phản đòn & hồi phục.
+- **Sổ Vàng Sử Việt & Đấu 18 Boss Liên Hoàn (Boss Rush):** Lưu huy chương hạng `S / A / B`, xuất ảnh thẻ thành tích `PNG`, và chế độ thử thách đánh liên tiếp 18 Boss.
 
-## Chạy trên máy (Windows)
-1. Chạy `start-art-preview.bat` (hoặc `powershell -ExecutionPolicy Bypass -File server.ps1`).
-2. Mở http://localhost:8780/ rồi nhấn `Ctrl + F5`.
-3. Cho phép camera khi vào **Phòng Tập 2 Tay**.
-
-> Giọng kể Nam miền Bắc dùng route `/api/tts` của `server.ps1`, nên cần chạy bằng server này. Nếu chỉ host tĩnh (GitHub Pages), game vẫn chạy nhưng giọng đọc sẽ dùng giọng có sẵn của trình duyệt (Edge có giọng `NamMinh`).
-
-## Chạy bằng server khác
-Chỉ cần phục vụ thư mục này như web tĩnh, ví dụ `python -m http.server 8780`. Webcam yêu cầu `localhost` hoặc HTTPS.
-
-## Cấu trúc
-- `index.html`, `style.css`: giao diện
-- `src/mainApp.js`: điều hướng các màn hình
-- `src/art/`: nhân vật, boss, bối cảnh, hiệu ứng
-- `src/story/`: kịch bản 126 phân cảnh, bối cảnh kể chuyện, âm thanh
-- `src/ui/`: sảnh chờ, phim sử, hướng dẫn, phòng tập
-- `src/input/handTracker.js`: nhận diện tay
-- `server.ps1`: server cục bộ và proxy giọng đọc
-
-## Trạng thái
-Phần 1–3 đã xong (art, sảnh chờ, phòng tập, phim sử). Phần 4 (chiến đấu thực chiến 18 màn) chưa làm.
+## Cách Chạy
+- **Chơi trực tuyến trên GitHub Pages:** Bật *Settings → Pages → Deploy from a branch (`main` / `root`)* rồi mở link trang web (khuyên dùng **Microsoft Edge** để có sẵn giọng đọc thuyết minh Nam Minh chuẩn miền Bắc).
+- **Chạy trên máy tính Windows:** Nháy đúp `start-art-preview.bat` để mở máy chủ cục bộ tại `http://localhost:8780/`.

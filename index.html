@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
-  <title>Sử Việt Rối Dây — Sảnh Chờ 18 Màn · Phim Sử 2D · Phòng Tập 2 Tay</title>
+  <title>Sử Việt Rối Dây — 18 Màn Chiến Đấu · Phim Sử 2D · Phòng Tập 2 Tay</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -32,88 +32,64 @@
       </div>
 
       <div class="top-nav-tabs" role="tablist">
-        <button type="button" class="top-nav-btn active" data-view="lobby">Sảnh Chờ 18 Màn</button>
-        <button type="button" class="top-nav-btn" data-view="story">Phim Sử 18 Màn</button>
-        <button type="button" class="top-nav-btn" data-view="guide">Hướng Dẫn Chơi</button>
-        <button type="button" class="top-nav-btn" data-view="dojo">Phòng Tập 2 Tay</button>
+        <button type="button" class="top-nav-btn active" data-view="lobby">Sảnh Chờ</button>
+        <button type="button" class="top-nav-btn" data-view="story">Phim Sử</button>
+        <button type="button" class="top-nav-btn" data-view="battle">Chiến Đấu</button>
+        <button type="button" class="top-nav-btn" data-view="records">Sổ Vàng</button>
+        <button type="button" class="top-nav-btn" data-view="guide">Hướng Dẫn</button>
+        <button type="button" class="top-nav-btn" data-view="dojo">Phòng Tập</button>
         <button type="button" class="top-nav-btn" data-view="gallery">Thư Viện Art</button>
       </div>
     </nav>
 
-    <!-- ==================== VIEW 1: SẢNH CHỜ CUỘN SỬ 18 MÀN (100VH DESKTOP FIT) ==================== -->
+    <!-- ==================== VIEW 1: SẢNH CHỜ RẠP RỐI 18 MÀN (GỌN GÀNG · SANG TRỌNG · 100VH FIT) ==================== -->
     <main id="viewLobby" class="app-view lobby-view-fit">
-      <div class="lobby-grid">
-        <!-- LEFT: 6-Era · 18-Stage Scroll Selector (Internal Scroll Only) -->
-        <aside class="lobby-scroll-panel">
-          <div class="panel-heading-row">
-            <h2>Cuộn Sử 18 Màn</h2>
-            <span class="mini-era-badge">6 Kỷ Nguyên</span>
-          </div>
-          <div id="lobbyEraFilters" class="lobby-era-filters"></div>
-          <div id="lobbyStageScroll" class="lobby-stage-scroll"></div>
-        </aside>
+      <!-- 1. HERO FULL-WIDTH LIVE 2.5D THEATER STAGE WITH FLOATING CINEMATIC HUD -->
+      <section class="lobby-hero-theater">
+        <canvas id="lobbyStageCanvas" width="1260" height="440"></canvas>
 
-        <!-- RIGHT: Live 2.5D Puppet-Theater Stage + Briefing + 4 Interactive Skills + Actions -->
-        <section class="lobby-briefing-panel">
-          <div class="lobby-stage-frame">
-            <canvas id="lobbyStageCanvas" width="820" height="340"></canvas>
-            <div class="lobby-stage-hint">Mẹo: Bấm vào từng thẻ chiêu thức bên dưới để xem thử hiệu ứng ngay trên sân khấu 2.5D!</div>
+        <!-- Top Floating Cinematic Title & Matchup Strip -->
+        <div class="lobby-hero-top">
+          <div class="lobby-hero-heading">
+            <div class="lobby-hero-kicker-row">
+              <span id="lobbyBriefEra" class="lore-badge">Kỷ nguyên I</span>
+              <span id="lobbyBriefLocation" class="lobby-loc-tag">Núi Tản Viên</span>
+            </div>
+            <h2 id="lobbyBriefTitle" class="lobby-hero-title">Màn 1 · Sơn Tinh – Thủy Tinh</h2>
+            <p id="lobbyBriefLore" class="lobby-hero-lore"></p>
           </div>
 
-          <div class="parchment-brief-card">
-            <div class="brief-header-line">
-              <div class="brief-title-group">
-                <span id="lobbyBriefEra" class="lore-badge">Kỷ nguyên I</span>
-                <h2 id="lobbyBriefTitle" class="brief-title">Màn 1: Sơn Tinh – Thủy Tinh</h2>
-              </div>
-              <span id="lobbyBriefLocation" class="brief-loc">Núi Tản Viên</span>
-            </div>
-
-            <p id="lobbyBriefLore" class="brief-lore"></p>
-
-            <div class="brief-matchup-row">
-              <div class="matchup-chip hero-chip">
-                <span class="chip-kicker">ANH HÙNG RỐI DÂY</span>
-                <strong id="lobbyBriefHero">Sơn Tinh</strong>
-              </div>
-              <div class="matchup-vs">VS</div>
-              <div class="matchup-chip boss-chip">
-                <span class="chip-kicker">ĐỐI THỦ / BOSS MÀN</span>
-                <strong id="lobbyBriefBoss">Thủy Tinh</strong>
-              </div>
-            </div>
-
-            <div class="brief-skills-header">Bộ 4 Chiêu Thức Riêng Theo Thủ Ấn Tay Phải (bấm để xem thử):</div>
-            <div id="lobbyBriefSkills" class="lobby-skills-grid"></div>
-
-            <div class="brief-cta-row">
-              <button type="button" id="btnLobbyStartCampaign" class="lacquer-btn gold-cta">▶ Bắt Đầu Màn Chơi &amp; Dẫn Truyện</button>
-              <button type="button" id="btnLobbyPracticeStage" class="lacquer-btn primary">Tập 2 Tay Màn Này</button>
-              <button type="button" id="btnLobbyOpenGuide" class="lacquer-btn secondary">Hướng Dẫn</button>
-            </div>
-          </div>
-        </section>
-      </div>
-
-      <!-- Tasteful Roadmap Modal for Phase 3–4 Launch Preview -->
-      <div id="campaignRoadmapModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-        <div class="parchment-modal">
-          <span class="lore-badge">TIẾN ĐỘ DỰ ÁN · SỬ VIỆT RỐI DÂY</span>
-          <h3 id="modalStageLabel">Màn 1 · Sơn Tinh – Thủy Tinh</h3>
-          <p>
-            Ở <strong>Phần 2 hiện tại</strong>, bạn đã có Sảnh Chờ 18 Màn, Cẩm Nang Điều Khiển và
-            <strong>Phòng Tập Luyện 2 Tay Bằng Camera</strong> siêu mượt với đầy đủ 18 Anh Hùng &amp; 72 Chiêu Thức.
-          </p>
-          <p>
-            Khi bạn duyệt xong Phần 2, tôi sẽ tiếp tục triển khai <strong>Phần 3 (Phim Hoạt Hình 2D Kể Chuyện Truyền Thuyết trước &amp; sau trận đánh)</strong>
-            và <strong>Phần 4 (Chiến Đấu Thực Chiến Kịch Tính + Âm Thanh Ngũ Cung)</strong> ngay trên nút này!
-          </p>
-          <div class="modal-actions">
-            <button type="button" id="btnModalGoDojo" class="lacquer-btn primary">Tập Ngay Trong Phòng Tập 2 Tay</button>
-            <button type="button" id="btnCloseRoadmapModal" class="lacquer-btn secondary">Đóng</button>
+          <div class="lobby-vs-pill">
+            <span id="lobbyBriefHero" class="vs-hero">Sơn Tinh</span>
+            <span class="vs-sep">VS</span>
+            <span id="lobbyBriefBoss" class="vs-boss">Thủy Tinh</span>
           </div>
         </div>
-      </div>
+
+        <!-- Bottom Floating Action Bar: 4 Skill Preview Chips + 2 Primary CTAs -->
+        <div class="lobby-hero-bottom">
+          <div id="lobbyBriefSkills" class="lobby-skills-strip" title="Bấm vào từng chiêu để xem thử hiệu ứng ngay trên sân khấu 2.5D"></div>
+          <div class="lobby-cta-pair">
+            <button type="button" id="btnLobbyStartCampaign" class="lacquer-btn gold-cta lobby-play-btn">▶ Bắt Đầu Màn Chơi</button>
+            <button type="button" id="btnLobbyBossRush" class="lacquer-btn boss-rush-cta">Đấu 18 Boss</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SLEEK HORIZONTAL 18-STAGE FILMSTRIP CAROUSEL -->
+      <section class="lobby-carousel-dock">
+        <div class="lobby-carousel-head">
+          <div class="lobby-carousel-left">
+            <h3 class="lobby-carousel-title">Cuộn Sử 18 Màn</h3>
+            <div id="lobbyEraFilters" class="lobby-era-filters"></div>
+          </div>
+          <div class="lobby-carousel-arrows">
+            <button type="button" id="btnLobbyPrevStage" class="lobby-arrow-btn" aria-label="Màn trước">◀</button>
+            <button type="button" id="btnLobbyNextStage" class="lobby-arrow-btn" aria-label="Màn sau">▶</button>
+          </div>
+        </div>
+        <div id="lobbyStageScroll" class="lobby-stage-carousel"></div>
+      </section>
     </main>
 
     <!-- ==================== VIEW 1B: PHIM HOẠT HÌNH 2D KỂ CHUYỆN 18 MÀN SỬ VIỆT (100VH FIT) ==================== -->
@@ -178,6 +154,111 @@
             <button type="button" id="btnStorySkip" class="story-ctrl-btn skip-ctrl">Bỏ qua ⏭</button>
           </div>
         </div>
+      </section>
+    </main>
+
+    <!-- ==================== VIEW 1C: CHIẾN ĐẤU THỰC CHIẾN 18 MÀN (GỌN GÀNG · GẦN TOÀN MÀN HÌNH) ==================== -->
+    <main id="viewBattle" class="app-view battle-immersion-view hidden">
+      <!-- Slim 1-Row Floating Battle Bar -->
+      <section class="battle-top-bar">
+        <button type="button" id="btnBattleBackLobby" class="lacquer-btn secondary compact-btn">◀ Sảnh Chờ</button>
+        <button type="button" id="btnBattleCamera" class="lacquer-btn primary compact-btn">Bật Camera 2 Tay</button>
+
+        <label class="dojo-select-chip">
+          Màn:
+          <select id="battleStageSelect"></select>
+        </label>
+
+        <label class="dojo-select-chip">
+          Độ khó:
+          <select id="battleDiffSelect">
+            <option value="normal">Thường (6 Tim)</option>
+            <option value="hard">Hào Kiệt (5 Tim)</option>
+          </select>
+        </label>
+
+        <span id="battleCamStatus" class="battle-mini-status">WASD bay né · Phím 1–4 chiêu</span>
+
+        <div class="battle-bar-right">
+          <button type="button" id="btnBattleBgm" class="story-toggle-pill active-pill">Âm Thanh: Bật</button>
+          <button type="button" id="btnBattleFullscreen" class="lacquer-btn secondary compact-btn">Toàn màn hình</button>
+          <button type="button" id="btnBattlePause" class="lacquer-btn secondary compact-btn">⏸ Tạm dừng</button>
+          <button type="button" id="btnBattleRestart" class="lacquer-btn secondary compact-btn">↺ Đánh lại</button>
+        </div>
+      </section>
+
+      <video id="battleWebcamVideo" class="hidden-video" playsinline muted></video>
+
+      <!-- HUGE Near-Fullscreen Widescreen 1320x600 Battle Canvas -->
+      <div class="battle-arena-wrap">
+        <section class="battle-arena-shell">
+          <canvas id="battleCanvas" width="1320" height="600"></canvas>
+
+          <!-- Victory / Defeat Parchment Result Overlay -->
+          <div id="battleResultOverlay" class="story-end-overlay hidden" role="dialog" aria-modal="true">
+            <div class="story-end-card battle-result-card">
+              <div class="battle-result-head">
+                <span id="battleResultBadge" class="lore-badge">CHIẾN THẮNG LỊCH SỬ</span>
+                <span id="battleResultRank" class="battle-rank-pill" data-rank="S">HẠNG S</span>
+              </div>
+              <h2 id="battleResultHeading">ĐẠI THẮNG!</h2>
+              <div id="battleResultStats" class="battle-stats-grid"></div>
+              <div class="story-end-actions">
+                <button type="button" id="btnBattleResultPrimary" class="lacquer-btn gold-cta">▶ Xem Hồi Kết Lịch Sử</button>
+                <button type="button" id="btnBattleResultSecondary" class="lacquer-btn primary">Màn Tiếp Theo ▶</button>
+                <button type="button" id="btnBattleResultRetry" class="lacquer-btn secondary">↺ Đánh Lại</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Clean Single-Row 4-Skill Interactive Bottom Dock -->
+      <section id="battleQuickSkills" class="battle-skill-dock"></section>
+    </main>
+
+    <!-- ==================== VIEW 1D: SỔ VÀNG SỬ VIỆT (THÀNH TÍCH · XUẤT ẢNH PNG · BOSS RUSH) ==================== -->
+    <main id="viewRecords" class="app-view records-view-fit hidden">
+      <section class="records-header-card">
+        <div class="records-head-left">
+          <div class="records-title-row">
+            <span class="phase-tag">SỔ VÀNG SỬ VIỆT · HỒ SƠ CHIẾN CÔNG 18 MÀN</span>
+            <span id="recordsTitleBadge" class="records-rank-title" data-tier="rookie">TÂN BINH KHAI SỬ</span>
+          </div>
+          <h1>Huy Chương 18 Chặng Lịch Sử &amp; Thử Thách 18 Boss Liên Hoàn</h1>
+        </div>
+        <div class="records-head-actions">
+          <button type="button" id="btnRecordsBossRush" class="lacquer-btn boss-rush-cta">▶ Đấu 18 Boss Liên Hoàn</button>
+          <button type="button" id="btnRecordsExportPng" class="lacquer-btn gold-cta">Xuất Ảnh Thẻ (PNG)</button>
+          <button type="button" id="btnRecordsBackLobby" class="lacquer-btn secondary">◀ Sảnh Chờ</button>
+        </div>
+      </section>
+
+      <section class="records-kpi-row">
+        <div class="records-kpi-card">
+          <span class="kpi-label">Màn đã vượt</span>
+          <strong id="recStatCleared">0 / 18</strong>
+        </div>
+        <div class="records-kpi-card kpi-gold">
+          <span class="kpi-label">Huy chương Hạng S</span>
+          <strong id="recStatSRanks">0 / 18</strong>
+        </div>
+        <div class="records-kpi-card">
+          <span class="kpi-label">Tổng điểm tích lũy</span>
+          <strong id="recStatTotalScore">0</strong>
+        </div>
+        <div class="records-kpi-card kpi-crimson">
+          <span class="kpi-label">Kỷ lục Boss Rush</span>
+          <strong id="recStatBossRush">0 / 18 Boss</strong>
+        </div>
+      </section>
+
+      <section class="records-grid-shell">
+        <div class="records-grid-head">
+          <h2>Bảng Huy Chương 18 Màn (Bấm vào màn bất kỳ để vào chiến đấu ngay)</h2>
+          <span id="recordsExportStatus" class="records-export-msg">Hoàn thành các màn không mất nhiều tim để đạt Huy Chương Vàng Hạng S!</span>
+        </div>
+        <div id="recordsMedalGrid" class="records-medal-grid"></div>
       </section>
     </main>
 
