@@ -222,13 +222,13 @@ export class StoryCinemaController {
     }
     if (this.btnVoice) {
       if (!this.audio.voiceEnabled) {
-        this.btnVoice.textContent = "Giọng Nam Bắc: Tắt";
+        this.btnVoice.textContent = "Giọng đọc: Tắt";
       } else if (this.audio.voiceStatus === "speaking") {
-        this.btnVoice.textContent = "Giọng Nam Bắc: Đang đọc...";
+        this.btnVoice.textContent = "Giọng đọc: Đang đọc...";
       } else if (this.audio.voiceStatus === "blocked") {
-        this.btnVoice.textContent = "Giọng Nam Bắc: Bấm để nghe";
+        this.btnVoice.textContent = "Giọng đọc: Bấm để nghe";
       } else {
-        this.btnVoice.textContent = "Giọng Nam Bắc: Bật";
+        this.btnVoice.textContent = "Giọng đọc: Bật";
       }
       this.btnVoice.classList.toggle("active-pill", this.audio.voiceEnabled);
     }
